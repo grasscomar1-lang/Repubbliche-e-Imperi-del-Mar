@@ -487,6 +487,11 @@ function mkTown(n,hf,r,sd,cx0,cz0,sp){
   for(let t=0,k=0;t<300&&k<(city?16:6);t++){const a=R()*6.283,dd=rr+8+R()*50,x=Math.cos(a)*dd,z=Math.sin(a)*dd;if(gh(x,z)<2.4||!fre(x,z,4))continue;ol.push([x,z,2.5]);pt(gCy,0x6b4a2a,x,2.5,z,.5,5,.5);pt(gCn,R()<.35?0x1f5a28:0x2d6a2a,x,7,z,2.4+R()*1.2,8,2.4+R()*1.2);k++}}
  n.add(g);return[cx,cz,(city?Math.max(Rw,Rout):Rw*1.42)+55]}
 const FTX={},ftx=k=>{if(FTX[k])return FTX[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),P=[['#8fae45','#6f9335'],['#d6bb5c','#b8993f'],['#7a6a3a','#5e5028'],['#9bb85a','#7d9a45']][k];for(let i=0;i<8;i++){g.fillStyle=P[i%2];g.fillRect(0,i*8,64,8)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return FTX[k]=new THREE.MeshPhongMaterial({map:t,flatShading:true})},fldG=new THREE.PlaneGeometry(1,1);
+function instStatic(n){if(!THREE.InstancedMesh)return;n.updateMatrixWorld(true);const G=new Map();
+ n.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.material||Array.isArray(o.material)||o.material.vertexColors||o.material.transparent)return;const m=o.material,k=o.geometry.uuid+'|'+(m.color?m.color.getHex():'')+'|'+(m.map?m.map.uuid:'')+'|'+m.side+'|'+m.type+'|'+m.shininess;let a=G.get(k);if(!a)G.set(k,a=[]);a.push(o)});
+ const S=new Set(),L=[];G.forEach(a=>{if(a.length>=3){const mats=a.map(o=>o.matrixWorld.clone());L.push([a,mats]);a.forEach(o=>S.add(o))}});
+ L.forEach(([a,mats])=>{const im=new THREE.InstancedMesh(a[0].geometry,a[0].material,a.length);for(let i=0;i<a.length;i++)im.setMatrixAt(i,mats[i]);im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;n.add(im)});
+ S.forEach(o=>{o.children.slice().forEach(c=>{if(!S.has(c))n.attach(c)});if(o.parent)o.parent.remove(o)})}
 function island(x,z,r,sd){const n=new THREE.Group(),gm=new THREE.PlaneGeometry(r*2.6,r*2.6,30,30);gm.rotateX(-PI/2);
  const p=gm.attributes.position,col=new Float32Array(p.count*3),pk=r*(.22+.05*(sd%3));
  const hf=(a,b)=>{const ang=Math.atan2(b,a),rim=1+.12*Math.sin(ang*3+sd)+.06*Math.sin(ang*7+sd*2),k=Math.max(0,1-Math.hypot(a,b)/(r*rim));return Math.pow(k,.9)*pk*(1+.3*Math.sin(a*.09+sd)*Math.cos(b*.11-sd))-6*(1-Math.min(1,k*4))};
@@ -507,7 +512,7 @@ function island(x,z,r,sd){const n=new THREE.Group(),gm=new THREE.PlaneGeometry(r
   const nf=1+(R()*2|0);for(let i=0;i<nf;i++){const aa=R()*6.283,dd=16+R()*10,x1=a+Math.cos(aa)*dd,z1=b+Math.sin(aa)*dd,w=9+R()*7,h2=flat(x1,z1,w*.6);if(h2==null||!free(x1,z1,w*.5))continue;const m=new THREE.Mesh(fldG,ftx(R()*4|0));m.rotation.x=-PI/2;m.rotation.z=aa;m.scale.set(w*1.5,w,1);m.position.set(x1,h2+.35,z1);n.add(m);occ.push([x1,z1,w*.7])}
   const ng=4+(R()*4|0),ga=R()*6.283,gx=a+Math.cos(ga)*(20+R()*8),gz=b+Math.sin(ga)*(20+R()*8);if(free(gx,gz,6))for(let i=0;i<ng;i++){const x1=gx+(R()-.5)*18,z1=gz+(R()-.5)*18;if(free(x1,z1,2))put(pineG,R()<.35?0x1f5a28:0x2d6a2a,x1,z1,.8+R()*.6,5)}}
  for(let k=0;k<3;k++){const A=R()*6.283,D=r*(.2+.5*R()),gx=Math.cos(A)*D,gz=Math.sin(A)*D;if(!free(gx,gz,14))continue;for(let i=0;i<5+(R()*4|0);i++){const x1=gx+(R()-.5)*22,z1=gz+(R()-.5)*22;if(free(x1,z1,2))put(pineG,R()<.35?0x1f5a28:0x3a7a30,x1,z1,.7+R()*.6,5)}}
- n.position.set(x,0,z);sc.add(n);ISG.push(n)}
+ try{instStatic(n)}catch(e){}n.position.set(x,0,z);sc.add(n);ISG.push(n)}
 IS.forEach(([x,z,r],i)=>island(x,z,r,i+1));
 const tex={};
 const ft={},st_={};let _cx=null;function crossTex(){if(_cx)return _cx;const W=420,H=260,c=document.createElement('canvas');c.width=W,c.height=H;const g=c.getContext('2d');
