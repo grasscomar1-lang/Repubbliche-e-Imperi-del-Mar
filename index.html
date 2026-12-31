@@ -606,6 +606,9 @@ function cloth(t){try{const c=t.image,x=c.getContext('2d'),w=c.width,h=c.height;
  const pn=Math.max(4,Math.round(w/42));for(let i=1;i<pn;i++){const q=i*w/pn;x.fillStyle='rgba(40,25,10,.22)';x.fillRect(q-1,0,2,h);x.fillStyle='rgba(255,240,200,.18)';x.fillRect(q+1.5,0,1,h)}
  x.fillStyle='rgba(40,25,10,.2)';x.fillRect(0,0,w,3);x.fillRect(0,h-3,w,3);x.fillRect(0,0,3,h);x.fillRect(w-3,0,3,h);
  x.restore();t.needsUpdate=true}catch(e){}return t}
+const GLT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.25,'rgba(255,215,130,.55)');g.addColorStop(.6,'rgba(255,170,70,.14)');g.addColorStop(1,'rgba(255,150,50,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),
+ GLM=new THREE.SpriteMaterial({map:GLT,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,color:0xffc060,opacity:.7});
+function glowStep(){GLM.opacity=.6+.15*Math.sin(T*.09)}
 function dmerge(gr,gs,m){if(!gs.length)return;const P=[],N=[],I=[];let o=0;
  for(const g of gs){const p=g.attributes.position.array,n=g.attributes.normal.array,ix=g.index.array;for(let i=0;i<p.length;i++){P.push(p[i]);N.push(n[i])}for(let i=0;i<ix.length;i++)I.push(ix[i]+o);o+=p.length/3;g.dispose()}
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setIndex(I);gr.add(new THREE.Mesh(G,m))}
@@ -681,10 +684,11 @@ function mkMesh(s){const[,L,Wd,M,Or,,,,G]=s.d,f=s.f,gr=new THREE.Group(),Hh=Wd*.
  if(K)galExtra(gr,L,Wd,Hh,top,f,K,s);
  try{shipDetail(gr,L,Wd,Hh,top,f,K,VB,ni)}catch(e){}
  const lt=new THREE.Mesh(new THREE.SphereGeometry(1.3,6,6),new THREE.MeshBasicMaterial({color:0xffd070}));lt.position.set(-L/2-1,top+Hh*.9+(L>50?Hh*.7:0),Wd*.3);gr.add(lt);
- if(s.d[9]==2){const gm=PM({color:0xe8b830,metalness:.85,roughness:.32,envMapIntensity:1.2,flatShading:true}),cs=new THREE.Mesh(new THREE.BoxGeometry(L*.16,Hh*.9,Wd*.8),gm);cs.position.set(-L*.4,top+Hh*.45,0);gr.add(cs);for(const z of[-1,1]){const l2=new THREE.Mesh(new THREE.SphereGeometry(1.1,6,6),new THREE.MeshBasicMaterial({color:0xffd070}));l2.position.set(-L/2-.5,top+Hh*1.5,z*Wd*.32);gr.add(l2)}if(s.d[0]=='Real'){const pl2=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,L*.3,6),mat(0x3a2410));pl2.position.set(L/2-1.5,top+L*.15,0);gr.add(pl2);const fw=L*.2,bf=new THREE.Mesh(new THREE.PlaneGeometry(fw,fw*.62,8,3),new THREE.MeshBasicMaterial({map:crossTex(),side:THREE.DoubleSide,alphaTest:.5}));s.flags.push({m:bf,w:fw});bf.position.set(L/2-1.5-fw/2,top+L*.24,0);gr.add(bf)}}
- gr.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});s.g=gr;sc.add(gr)}
+ if(s.d[9]==2){const gm=PM({color:0xe8b830,emissive:0x2e2006,metalness:.85,roughness:.32,envMapIntensity:1.2,flatShading:true}),cs=new THREE.Mesh(new THREE.BoxGeometry(L*.16,Hh*.9,Wd*.8),gm);cs.position.set(-L*.4,top+Hh*.45,0);gr.add(cs);for(const z of[-1,1]){const l2=new THREE.Mesh(new THREE.SphereGeometry(1.1,6,6),new THREE.MeshBasicMaterial({color:0xffd070}));l2.position.set(-L/2-.5,top+Hh*1.5,z*Wd*.32);gr.add(l2)}if(s.d[0]=='Real'){const pl2=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,L*.3,6),mat(0x3a2410));pl2.position.set(L/2-1.5,top+L*.15,0);gr.add(pl2);const fw=L*.2,bf=new THREE.Mesh(new THREE.PlaneGeometry(fw,fw*.62,8,3),new THREE.MeshBasicMaterial({map:crossTex(),side:THREE.DoubleSide,alphaTest:.5}));s.flags.push({m:bf,w:fw});bf.position.set(L/2-1.5-fw/2,top+L*.24,0);gr.add(bf)}}
+ try{const lamps=[];gr.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshBasicMaterial&&o.material.color&&o.material.color.getHex()==0xffd070&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.radius)lamps.push(o)});lamps.forEach(o=>{const g=new THREE.Sprite(GLM);g.scale.setScalar(o.geometry.parameters.radius*7.5);g.position.copy(o.position);o.parent.add(g)})}catch(e){}
+gr.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});s.g=gr;sc.add(gr)}
 function goldMix(c){return new THREE.Color(c).lerp(new THREE.Color(0xe8b830),.45)}
-function masterGold(gr,L,Wd,Hh,top){const gm=PM({color:0xe8b830,metalness:.85,roughness:.3,envMapIntensity:1.3,flatShading:true});
+function masterGold(gr,L,Wd,Hh,top){const gm=PM({color:0xe8b830,emissive:0x2e2006,metalness:.85,roughness:.3,envMapIntensity:1.3,flatShading:true});
  for(const sd of[-1,1]){for(const h of[.1,.28,.46]){const b=new THREE.Mesh(new THREE.BoxGeometry(L*.74,.7,.5),gm);b.position.set(-L*.05,Hh*h-Hh*.15,sd*(Wd/2+.55));gr.add(b)}
   const r=new THREE.Mesh(new THREE.BoxGeometry(L*.8,.6,.6),gm);r.position.set(-L*.05,top+.3,sd*Wd*.46);gr.add(r)}
  const rm=new THREE.Mesh(new THREE.ConeGeometry(1.5,L*.22,6),gm);rm.rotation.z=-PI/2;rm.position.set(L/2+L*.07,-Hh*.08,0);gr.add(rm)}
@@ -838,7 +842,7 @@ function addHit(s,lx,ly,r){const[,L,Wd]=s.d,Hh=Wd*.6,sd=ly>0?1:-1,e=Wd/2*(lx>L*.
 // ---- particelle e palle
 const spt=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gd=x.createRadialGradient(32,32,0,32,32,32);gd.addColorStop(0,'#fff');gd.addColorStop(1,'#fff0');x.fillStyle=gd;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const PS=[];for(let i=0;i<300;i++){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:spt,transparent:true,depthWrite:false}));q.visible=false;sc.add(q);PS.push(q)}
-function pt(x,y,t,h){const sp=PS.find(q=>!q.visible);if(!sp)return;sp.visible=true;const m=t=='f'?22:t=='w'?24:t=='b'?30:55;
+function pt(x,y,t,h){const sp=PS.find(q=>!q.visible);if(!sp)return;sp.visible=true;sp.material.blending=t=='f'?THREE.AdditiveBlending:THREE.NormalBlending;const m=t=='f'?22:t=='w'?24:t=='b'?30:55;
  P.push({sp,x,y,h:h===undefined?6:h,t,l:m,m,vx:(R()-.5)*.8,vy:(R()-.5)*.8,vh:t=='w'?.9+R()*.6:t=='b'?0:.25+R()*.2})}
 const bgeo=new THREE.SphereGeometry(1.2,6,6),bmat=new THREE.MeshBasicMaterial({color:0x111111});
 // ---- logica
@@ -938,7 +942,7 @@ function loop(){T++;pvTick();
   for(const p of P){p.x+=p.vx;p.y+=p.vy;p.h=Math.max(0,p.h+p.vh-(p.t=='w'?.07:0));p.l--;const q=p.l/p.m,sp=p.sp;
    sp.position.set(p.x,p.h+wv(p.x,p.y)*.8,p.y);sp.material.opacity=q*.85;
    sp.material.color.set(p.t=='f'?(q>.5?0xffd24a:0xe05a10):p.t=='s'?0x777777:0xffffff);
-   const z=p.t=='s'?6+(1-q)*14:p.t=='f'?5:3;sp.scale.set(z,z,1);if(p.l<=0)sp.visible=false}
+   const z=p.t=='s'?6+(1-q)*14:p.t=='f'?5+(1-q)*3:3;sp.scale.set(z,z,1);if(p.l<=0)sp.visible=false}
   P=P.filter(p=>p.l>0);
   const a=S.filter(s=>s.team==MT&&s.hp>0).length,b=S.filter(s=>s.team!=MT&&s.hp>0).length,rel=wr(wa-pl.a);
   $('h').innerHTML='<div class="hb"><i style="width:'+(Math.max(0,pl.hp)/pl.mx*100)+'%;background:'+(pl.hp/pl.mx>.6?'#3cb043':pl.hp/pl.mx>.3?'#e0b020':'#d93025')+'"></i><b>'+Math.max(0,pl.hp|0)+' / '+pl.mx+'</b></div>';
@@ -958,7 +962,7 @@ function loop(){T++;pvTick();
  if(DEMO){const r=330+60*Math.sin(T*.002),an=T*.0035;cam.position.set(Math.cos(an)*r,48+14*Math.sin(T*.003),Math.sin(an)*r);cam.lookAt(0,8,0)}else if(pl){AO+=(AIM*PI/2-AO)*.22;const L=pl.d[1],ang=pl.a+cy+AO,ph=Math.cos(cp),dist=L*(.35+zm*1.1),ty=10+L*.22,dx=Math.cos(ang)*ph,dz=Math.sin(ang)*ph;
   cam.position.set(pl.x-dx*dist,Math.max(5,ty-Math.sin(cp)*dist),pl.y-dz*dist);cam.lookAt(pl.x+dx*L*.25,ty,pl.y+dz*L*.25)}
  else{cam.position.set(Math.cos(T*.002)*600,60,Math.sin(T*.002)*600);cam.lookAt(0,0,0)}
- wxStep();shadowStep();skyStep();lightStep();ren.render(sc,cam);
+ wxStep();shadowStep();glowStep();skyStep();lightStep();ren.render(sc,cam);
  og.clearRect(0,0,O.width,O.height);
  if(pl){for(const s of S)if(s.hp>0&&s!==pl){V.set(s.x,s.d[1]*.7+10,s.y).project(cam);if(V.z<1&&Math.abs(V.x)<1.1){const x=(V.x+1)/2*O.width,y=(1-V.y)/2*O.height,w=40;og.fillStyle='#000a';og.fillRect(x-w/2,y,w,6);og.fillStyle=s.team!=MT?'#e33':'#4c4';og.fillRect(x-w/2+1,y+1,(w-2)*s.hp/s.mx,4);og.fillStyle=s.team!=MT?'#ff2d2d':'#2de04a';og.strokeStyle='#fff';og.lineWidth=1.5;og.beginPath();og.arc(x,y-8,5,0,7);og.fill();og.stroke()}}
   if(pl.hp>0&&Math.abs(cy)>.7){const sd=cy>0?1:0;og.fillStyle='#ffe9a8';og.strokeStyle='#ffe9a8';og.font='bold 18px Georgia';og.textAlign='center';
