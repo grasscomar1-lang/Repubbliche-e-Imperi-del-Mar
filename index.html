@@ -533,6 +533,33 @@ function sailTex(f){if(tex[f[0]])return tex[f[0]];const c=document.createElement
  if(p==4){x.lineWidth=36;x.beginPath();x.moveTo(0,0);x.lineTo(128,128);x.stroke()}
  if(p==5){x.beginPath();x.arc(64,64,38,0,7);x.fill();x.fillStyle=f[1];x.beginPath();x.arc(76,64,32,0,7);x.fill()}
  x.strokeStyle='#0005';x.lineWidth=6;x.strokeRect(0,0,128,128);return tex[f[0]]=new THREE.CanvasTexture(c)}
+function dmerge(gr,gs,m){if(!gs.length)return;const P=[],N=[],I=[];let o=0;
+ for(const g of gs){const p=g.attributes.position.array,n=g.attributes.normal.array,ix=g.index.array;for(let i=0;i<p.length;i++){P.push(p[i]);N.push(n[i])}for(let i=0;i<ix.length;i++)I.push(ix[i]+o);o+=p.length/3;g.dispose()}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setIndex(I);gr.add(new THREE.Mesh(G,m))}
+function shipDetail(gr,L,Wd,Hh,top,f,K,VB,ni){
+ const wd=[],dk=[],ir=[],ac=[],wn=[],br=[];
+ const B=(w,h,d,x,y,z,ry,rz)=>{const g=new THREE.BoxGeometry(w,h,d);if(rz)g.rotateZ(rz);if(ry)g.rotateY(ry);g.translate(x,y,z);return g},
+  Cy=(r,hh,x,y,z,n)=>{const g=new THREE.CylinderGeometry(r,r,hh,n||6);g.translate(x,y,z);return g},
+  hw=x=>{if(x<-L/3)return Math.max(Wd*.2,Wd/2-(Wd/2-Wd*.22)*Math.pow((-L/3-x)/(L/6),1.5));let b=Wd/2;for(let t=0;t<=1;t+=.02){const px=(1-t)*(1-t)*L/2+2*t*(1-t)*L*VB+t*t*(-L/3);if(px<=x){b=(2*t*(1-t)+t*t)*Wd/2;break}}return b},
+  seg=(a,x1,z1,x2,z2,y,t)=>a.push(B(Math.hypot(x2-x1,z2-z1)+.1,t,t,(x1+x2)/2,y,(z1+z2)/2,-Math.atan2(z2-z1,x2-x1)));
+ const N=Math.max(8,Math.round(L/4.2)),xs=[];for(let i=0;i<=N;i++)xs.push(L/2-2-(i/N)*(L-5));
+ for(const sd of[-1,1]){
+  for(let i=0;i<=N;i++){const x=xs[i],z=sd*hw(x)*.92;wd.push(B(.4,1.5,.4,x,top+.75,z));if(i<N){const x2=xs[i+1],z2=sd*hw(x2)*.92;seg(wd,x,z,x2,z2,top+1.5,.35);seg(wd,x,z,x2,z2,top+.8,.2)}}
+  for(const hy of[.18,-.08]){for(let i=0;i<N;i++){const x=xs[i],x2=xs[i+1];seg(dk,x,sd*(hw(x)+.15),x2,sd*(hw(x2)+.15),Hh*hy,.45)}}
+  if(L>40){for(let i=1;i<N;i+=2){const x=xs[i];br.push(B(1.1,.5,.25,x,top-Hh*.05,sd*(hw(x)+.3)))}}
+  ir.push(B(.3,2.6,.3,L*.38,top-Hh*.25,sd*(hw(L*.38)+.9)),B(1.7,.3,.3,L*.38,top-Hh*.25+1.2,sd*(hw(L*.38)+.9)),B(1.5,.3,.3,L*.38,top-Hh*.25-1.1,sd*(hw(L*.38)+.9),0,.0));
+  wd.push(B(L*.2,.5,.7,-L/2-L*.05,-Hh*.12,sd*Wd*.32,0,-.28));
+ }
+ dk.push(B(1.6,.5,.5,L/2+.2,Hh*.05,0));
+ if(L>50){for(let j=-2;j<=2;j++)wn.push(B(.25,.9,.9,-L*.487,top+Hh*.4,j*Wd*.13));ac.push(B(.3,.3,Wd*.7,-L*.487,top+Hh*.82,0),B(.3,.3,Wd*.7,-L*.487,top+Hh*.12,0))}
+ if(L>45){const gx=[L*.17,-L*.02];for(const x of gx)for(let k=-1;k<=1;k+=2)dk.push(B(.25,.3,Wd*.2,x+k*.35,top+1.15,0),B(.25,.3,Wd*.2,x+k*.35,top+1.15,0))}
+ const bar=[[L*.12,Wd*.22],[-L*.2,-Wd*.2],[L*.25,-Wd*.2],[-L*.28,Wd*.2]];
+ for(const[x,z]of bar){br.push(Cy(.75,1.1,x,top+.65,z,7));ir.push(Cy(.78,.15,x,top+.4,z,7),Cy(.78,.15,x,top+.9,z,7))}
+ wd.push(Cy(.6,1.3,L*.34,top+.7,0,8));ir.push(B(1.8,.2,.2,L*.34,top+1.3,0));
+ const fg=new THREE.Mesh(new THREE.SphereGeometry(1.15,7,6),mat(f[2]));fg.position.set(L/2+1,top-Hh*.05,0);gr.add(fg);
+ ac.push(((g)=>{g.rotateZ(-PI/2);g.translate(L/2+2.1,top-Hh*.1,0);return g})(new THREE.ConeGeometry(.6,1.8,6)));
+ for(const sd of[-1,1])dk.push(B(.5,.5,.9,L/2+1.3,top+Hh*.1,sd*.7));
+ dmerge(gr,wd,mat(0x5a3a1c));dmerge(gr,dk,mat(0x241509));dmerge(gr,ir,mat(0x2e2e30));dmerge(gr,br,mat(0x8a6a3a));dmerge(gr,ac,mat(0xc9a24a));dmerge(gr,wn,new THREE.MeshBasicMaterial({color:0xffd070}))}
 function mkMesh(s){const[,L,Wd,M,Or,,,,G]=s.d,f=s.f,gr=new THREE.Group(),Hh=Wd*.6,top=Hh*.65,K=shipKind(s);
  const ni=Math.max(0,F.indexOf(f)),VB=[.13,.25,.18,.22,.11,.26,.16,.14][ni],VS=[1,1.3,.8,1.1,.7,1.4,1.2,.9][ni],tn=c=>new THREE.Color(c).offsetHSL([0,.012,-.01,.01,-.012,.015,-.008,.01][ni],0,[0,.03,-.02,.02,-.03,.04,-.02,0][ni]);
  const sh=new THREE.Shape();sh.moveTo(L/2,0);sh.quadraticCurveTo(L*VB,Wd/2,-L/3,Wd/2);sh.quadraticCurveTo(-L/2,Wd/2,-L/2,Wd/4*VS);sh.lineTo(-L/2,-Wd/4*VS);sh.quadraticCurveTo(-L/2,-Wd/2,-L/3,-Wd/2);sh.quadraticCurveTo(L*VB,-Wd/2,L/2,0);
@@ -579,6 +606,7 @@ function mkMesh(s){const[,L,Wd,M,Or,,,,G]=s.d,f=s.f,gr=new THREE.Group(),Hh=Wd*.
  for(let i=0;i<4;i++)add(L*.3,(i%2?1:-1)*Wd*.15,top+(L>65?Hh*.5:0),1,0);
  add(-L*.1,Wd*.1,top+1,1,0);add(L*.1,-Wd*.1,top+1,1,0);
  if(K)galExtra(gr,L,Wd,Hh,top,f,K,s);
+ try{shipDetail(gr,L,Wd,Hh,top,f,K,VB,ni)}catch(e){}
  const lt=new THREE.Mesh(new THREE.SphereGeometry(1.3,6,6),new THREE.MeshBasicMaterial({color:0xffd070}));lt.position.set(-L/2-1,top+Hh*.9+(L>50?Hh*.7:0),Wd*.3);gr.add(lt);
  if(s.d[9]==2){const gm=new THREE.MeshPhongMaterial({color:0xe8b830,shininess:90,flatShading:true}),cs=new THREE.Mesh(new THREE.BoxGeometry(L*.16,Hh*.9,Wd*.8),gm);cs.position.set(-L*.4,top+Hh*.45,0);gr.add(cs);for(const z of[-1,1]){const l2=new THREE.Mesh(new THREE.SphereGeometry(1.1,6,6),new THREE.MeshBasicMaterial({color:0xffd070}));l2.position.set(-L/2-.5,top+Hh*1.5,z*Wd*.32);gr.add(l2)}if(s.d[0]=='Real'){const pl2=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,L*.3,6),mat(0x3a2410));pl2.position.set(L/2-1.5,top+L*.15,0);gr.add(pl2);const fw=L*.2,bf=new THREE.Mesh(new THREE.PlaneGeometry(fw,fw*.62,8,3),new THREE.MeshBasicMaterial({map:crossTex(),side:THREE.DoubleSide,alphaTest:.5}));s.flags.push({m:bf,w:fw});bf.position.set(L/2-1.5-fw/2,top+L*.24,0);gr.add(bf)}}
  s.g=gr;sc.add(gr)}
